@@ -50,6 +50,8 @@ export function KitProvider({ children }) {
   const [parts, setPartsInternal] = useState([]);
   const [presets, setPresets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Bumped when a kit file or sample is loaded, so the view can fit the camera to it.
+  const [kitLoadId, setKitLoadId] = useState(0);
   const [projectSettings, setProjectSettings] = useState(DEFAULT_PROJECT);
 
   // Undo/redo history
@@ -159,10 +161,12 @@ export function KitProvider({ children }) {
               requirements: data.provenance?.requirements ?? DEFAULT_PROJECT.productSystem.requirements,
             },
           }));
+          setKitLoadId(id => id + 1);
         } else if (data.parts && data.presets) {
           setPartsNoHistory(normalizeParts(data.parts));
           setPresets(data.presets);
           if (data.projectSettings) setProjectSettings(normalizeProjectSettings(data.projectSettings));
+          setKitLoadId(id => id + 1);
         } else {
           alert('Invalid file. Expected a Product System v1 document or legacy kit with parts and presets.');
         }
@@ -185,6 +189,7 @@ export function KitProvider({ children }) {
           setPartsNoHistory(normalizeParts(data.parts));
           setPresets(data.presets);
           setProjectSettings(normalizeProjectSettings(data.projectSettings));
+          setKitLoadId(id => id + 1);
         } else {
           alert('Invalid bundled kit format. Missing parts or presets array.');
         }
@@ -374,7 +379,7 @@ export function KitProvider({ children }) {
     <KitContext.Provider value={{
       parts, presets, setPresets,
       projectSettings, setProjectSettings, formatCurrency,
-      loadKitFromFile, loadBundledKit, isLoading,
+      loadKitFromFile, loadBundledKit, isLoading, kitLoadId,
       addPart, duplicatePart, updatePart, updatePartSequences, removePart, exportKit, clearAutoSave,
       snapPart, rotatePart, replacePartFamily, loadSystemBlueprint, updateProductSystem, exportProductSystem,
       savePreset, removePreset, addConnection, removeConnection,

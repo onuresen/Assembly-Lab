@@ -24,6 +24,8 @@ Available gstack skills:
 **Build:** `npm run build` → `/dist/`
 **Deploy:** GitHub Pages — base path `/Assembly-Lab/` (set in `vite.config.js`)
 **Deploy command:** `npm run deploy` (gh-pages)
+**Tests:** `npm test` (render gate, kit bounds, contract guard)
+**Role in the stack:** Design — how a chosen kit goes together, in which variant. Kits discovered in Assembly Intelligence open here as Product System v1. See esen-vault `planning/System-Map.md` § Construction product stack.
 
 ---
 
@@ -51,6 +53,7 @@ No Tailwind — all styling is custom CSS in `src/App.css` plus inline styles. D
 - `parts[]` — array of part objects (CRUD, undo/redo 30-step history)
 - `presets[]` — named variant configurations
 - `projectSettings` — `{ currency: 'USD'|'JPY', standard: 'JP'|'EN' }`
+- `kitLoadId` — bumped on each kit file or sample load (camera fit)
 - Auto-saves to `localStorage` key `assembly-lab-save`; reads and migrates legacy `ic-kit-save`
 - File I/O: load/export kit JSON
 - Exposes: `duplicatePart`, `removePart`, `undo`, `redo`, `canUndo`, `canRedo`, `formatCurrency`
@@ -209,6 +212,8 @@ Bundled kits in `/public/` and copied to `/dist/`: `default-kit.json` (basic), `
 | `src/utils/ifcExporter.js` | Converts parts to IFC (BuildingSMART) format |
 | `src/utils/pdfGenerator.js` | PDF reports (施工要領書) with metrics and BOM |
 | `src/utils/materialMetrics.js` | Shared Group C material defaults: thermal conductivity, supply risk, STC rating, and overlay colors. |
+| `src/utils/kitBounds.js` | Centre and extent of a kit's parts (`pos`, `size`). App fits the camera to it when `KitContext.kitLoadId` changes (a kit file or sample was loaded). |
+| `src/contracts/productSystem.js` | Product System v1 contract, byte-identical with Genba Lab and Assembly Intelligence. `tests/contractGuard.test.mjs` pins its SHA-256: after a change, copy it to the other two and update the hash in all three. |
 
 ---
 

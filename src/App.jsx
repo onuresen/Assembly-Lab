@@ -6,6 +6,7 @@ import Toolbar from './components/Toolbar'
 import ViewCube from './components/ViewCube'
 import { useKit } from './components/KitContext'
 import { readAssemblyStorage, writeAssemblyStorage } from './utils/storageMigration'
+import { kitBounds } from './utils/kitBounds'
 import './App.css'
 
 const MetricsPanel = lazy(() => import('./components/MetricsPanel'))
@@ -20,7 +21,7 @@ const ScenarioArenaPanel = lazy(() => import('./components/ScenarioArenaPanel'))
 const GuidedDiscovery = lazy(() => import('./components/GuidedDiscovery'))
 
 export default function App() {
-  const { parts, presets, isLoading, duplicatePart, removePart, undo, redo, canUndo, canRedo } = useKit()
+  const { parts, presets, isLoading, kitLoadId, duplicatePart, removePart, undo, redo, canUndo, canRedo } = useKit()
 
   const [exploded, setExploded] = useState(false)
   const [selected, setSelected] = useState(null)
@@ -275,6 +276,15 @@ export default function App() {
   function handleCameraPreset(preset) {
     setCameraCmd({ type: 'preset', preset, ts: Date.now() })
   }
+
+  // Fit the camera to a newly loaded kit. Large kits would otherwise be seen from inside.
+  useEffect(() => {
+    if (!kitLoadId) return
+    const bounds = kitBounds(parts)
+    if (bounds) setCameraCmd({ type: 'frame', ...bounds, ts: Date.now() })
+    // Only on a new load, not on every edit of the parts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kitLoadId])
 
   const handleFramePart = useCallback(({ pos, size }) => {
     setCameraCmd({ type: 'frame', pos, size, ts: Date.now() })

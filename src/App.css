@@ -598,6 +598,14 @@
   margin-bottom: 12px;
 }
 
+.sidebar-brand__verb {
+  margin: 0 8px 0 6px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  opacity: 0.85;
+}
+
 .sidebar-divider {
   height: 1px;
   background: #ebebeb;
