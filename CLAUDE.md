@@ -24,7 +24,7 @@ Available gstack skills:
 **Build:** `npm run build` → `/dist/`
 **Deploy:** GitHub Pages — base path `/Assembly-Lab/` (set in `vite.config.js`)
 **Deploy command:** `npm run deploy` (gh-pages)
-**Tests:** `npm test` (render gate, kit bounds, contract guard)
+**Tests:** `npm test` (render gate, kit bounds, shared code)
 **Role in the stack:** Design — how a chosen kit goes together, in which variant. Kits discovered in Assembly Intelligence open here as Product System v1. See esen-vault `planning/System-Map.md` § Construction product stack.
 
 ---
@@ -213,7 +213,7 @@ Bundled kits in `/public/` and copied to `/dist/`: `default-kit.json` (basic), `
 | `src/utils/pdfGenerator.js` | PDF reports (施工要領書) with metrics and BOM |
 | `src/utils/materialMetrics.js` | Shared Group C material defaults: thermal conductivity, supply risk, STC rating, and overlay colors. |
 | `src/utils/kitBounds.js` | Centre and extent of a kit's parts (`pos`, `size`). App fits the camera to it when `KitContext.kitLoadId` changes (a kit file or sample was loaded). |
-| `src/contracts/productSystem.js` | Product System v1 contract, byte-identical with Genba Lab and Assembly Intelligence. `tests/contractGuard.test.mjs` pins its SHA-256: after a change, copy it to the other two and update the hash in all three. |
+| `src/contracts/productSystem.js` | Product System v1 contract, byte-identical with Genba Lab and Assembly Intelligence. `tests/sharedCode.test.mjs` pins its hash (see Shared code). |
 
 ---
 
@@ -432,6 +432,11 @@ Modifies: `App.jsx`, `Toolbar.jsx`, `App.css`.
 | AI Carbon Optimiser (✦ AI tab) | `src/components/AIOptimiserPanel.jsx`, `src/components/MetricsPanel.jsx` (`onVariantChange` prop added) |
 
 ---
+
+## Shared code with Genba Lab
+
+These files are the same in Assembly Lab and Genba Lab, copied, not linked: `contracts/productSystem.js`, `utils/materialMetrics.js`, and the components `AIOptimiserPanel`, `DimensionLines`, `FireCompartments`, `GanttPanel`, `RenderDiagnostics`, `SupplyRiskPanel`, `ViewCube`.
+`tests/sharedCode.test.mjs` (also identical in both) pins each file's hash. To change one: change it in both apps, then update its hash in both copies of the test. Every other file is each app's own, even when the name is the same.
 
 ## Decision Log Convention
 <!-- decision-schema v1 · canonical: esen-vault/work/playbook/Decision Schema (Canonical).md -->
